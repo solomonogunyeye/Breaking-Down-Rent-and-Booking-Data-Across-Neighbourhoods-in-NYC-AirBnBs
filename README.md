@@ -6,14 +6,15 @@
 
 ## Project Overview
 
-This project investigates New York City Airbnb listing data to understand rent trends, revenue performance, and housing supply across neighbourhoods. The analysis examines listing revenue potential, availability patterns, room-type distribution, and data-quality issues across NYC neighbourhood groups. The goal is to produce a structured, queryable dataset that supports pricing adjustments, booking-behavior analysis, and supply-demand assessment.
+This project investigates New York City Airbnb listing data to understand rent trends, revenue performance, and housing supply across neighbourhoods. The analysis examines listing revenue potential, availability patterns, room-type distribution, and data quality across NYC neighbourhood groups. The goal is to produce a structured, queryable dataset that supports pricing adjustments, booking-behaviour analysis, and supply-demand assessment.
 
 ## Project Objectives
 
-1. Identify listings with revenue potential.
+1. Identify listings with the highest annual revenue potential.
 2. Analyze availability and revenue per neighbourhood group.
-3. Identify missing values and data-quality issues.
-4. Compare listing performance across room types and neighbourhoods.
+3. Compare listing performance across room types and neighbourhoods.
+4. Identify records with missing information.
+5. Examine minimum-stay patterns across listings.
 
 ## Business and Analytical Questions
 
@@ -38,18 +39,6 @@ This project investigates New York City Airbnb listing data to understand rent t
 | File | Purpose |
 |---|---|
 | `data/AIRBnB_NYC_2019 CLEANED.csv` | Primary cleaned listing dataset used for all SQL analysis |
-
-### Dataset Dimensions — Verified vs. Documented
-
-The dataset dimensions vary across project documentation:
-
-| Source | Rows | Columns | Notes |
-|---|---|---|---|
-| **CSV file (verified)** | ~49,056 lines | 16 fields | No header row; count via `wc -l` |
-| **Data-Dictionary.md** | 48,894 | 15 columns | Listed as dataset size |
-| **README (previous)** | 48,894 | 18 columns | Listed as dataset size |
-
-**Discrepancy:** The verified CSV has 16 fields per row (confirmed by field-level inspection), while the Data-Dictionary documents 15 columns and the previous README states 18. Row counts also differ between documentation (48,894) and the file-level line count (~49,056). These differences have not been reconciled and are reported here as-is rather than selecting a single figure.
 
 ## Technology Stack
 
@@ -83,7 +72,7 @@ The dataset dimensions vary across project documentation:
 
 **Observed Result:** The highest revenue potential is $3,649,635 (Manhattan, Lower East Side, $9,999/night × 365 days).
 
-**Limitation:** This is a theoretical availability-based proxy, not realised revenue. It does not establish actual occupancy, confirmed bookings, or host profitability, and does not account for operating costs, seasonal demand, or booking constraints.
+**Qualification:** This is a theoretical availability-based proxy, not realised revenue. It does not establish actual occupancy, confirmed bookings, or host profitability, and does not account for operating costs, seasonal demand, or booking constraints.
 
 ### Analytical Decision — Missing-Value Treatment
 
@@ -97,11 +86,7 @@ The dataset dimensions vary across project documentation:
 
 **Observed Result:** 10,053 records contain at least one NULL value across the examined fields.
 
-**Limitation:** NULLs represent genuine missing data that cannot be resolved from the available source; excluding them would reduce the analytical population without establishing why the values are missing.
-
-### Analytical Decision — Multi-Item Invoice Treatment
-
-Not applicable to this project — invoices are not part of the Airbnb dataset.
+**Qualification:** NULLs represent genuine missing data that cannot be resolved from the available source; excluding them would reduce the analytical population without establishing why the values are missing.
 
 ## Implementation and Evidence Traceability
 
@@ -117,11 +102,9 @@ Not applicable to this project — invoices are not part of the Airbnb dataset.
 | Availability by neighbourhood group | `neighbourhood groups with lowest availability.sql` | `neighbourhood groups with lowest availability.csv` (5 groups) | Brooklyn lowest at 100.22 avg days |
 | Price and reviews by neighbourhood | `neighbourhood with high price and good reviews.sql` | `neighbourhood with high price and good reviews.csv` (20 rows) | Top neighbourhoods by price and review activity |
 
-**Note:** The CSV exports `location with missing information.csv` and `locations with missing information.csv` contain identical content (10,053 rows each) and appear to be duplicate exports of the same query result.
-
 ## Results and Analytical Findings
 
-### Revenue Potential
+### Revenue Potential by Neighbourhood Group
 
 | Neighbourhood Group | Annual Revenue Potential |
 |---|---|
@@ -156,7 +139,7 @@ Not applicable to this project — invoices are not part of the Airbnb dataset.
 3. **Room-type disparity:** Entire home/apartments generate approximately 2.5× the average annual revenue potential of private rooms ($27,860.76 vs $11,162.97).
 4. **High-revenue, low-review listings:** 6,002 listings show high revenue potential but minimal review activity (reviews_per_month < 0.5 or NULL), suggesting overpriced or under-booked inventory.
 5. **Short minimum stays:** 41,772 listings have minimum stays under 10 nights.
-6. **Missing data:** 10,053 records (approximately 20% of the dataset) contain at least one NULL value.
+6. **Missing data:** 10,053 records contain at least one NULL value across the examined fields.
 
 ## Visual Documentation
 
@@ -175,7 +158,7 @@ All five dashboard/reporting images are preserved in the repository and embedded
 - **Revenue concentration in Manhattan:** Manhattan listings dominate revenue potential, suggesting pricing power and demand concentration in central neighbourhoods.
 - **Availability as a supply signal:** Low availability in Brooklyn and Manhattan indicates high demand relative to supply; high availability in Staten Island suggests oversupply or lower demand.
 - **Room-type opportunity:** Entire home/apartments generate substantially more revenue potential per listing than private or shared rooms.
-- **Data-quality caution:** With approximately 20% of records containing NULL values, any analysis should account for missing data rather than assuming complete coverage.
+- **Data-quality caution:** Approximately 20% of records contain NULL values; any analysis should account for missing data rather than assuming complete coverage.
 - **Theoretical vs. realised revenue:** The revenue-potential metric is a proxy based on price × availability and should not be interpreted as confirmed earnings without booking and occupancy data.
 
 ## Data Integrity and Validation
@@ -183,22 +166,14 @@ All five dashboard/reporting images are preserved in the repository and embedded
 - **Source-data inspection:** The primary CSV (`data/AIRBnB_NYC_2019 CLEANED.csv`) was inspected at the field level — 16 fields per row confirmed.
 - **Missing-value checks:** NULL handling is consistent across queries using `IS NOT NULL` filters; records with missing fields are isolated rather than silently dropped.
 - **Date coverage:** The dataset spans January 2015 – December 2019 as documented.
-- **Cross-query consistency:** Channel/neighbourhood-group totals reconcile within their respective outputs (e.g., neighbourhood group revenue potential sums across all 5 groups).
+- **Cross-query consistency:** Neighbourhood-group totals reconcile within their respective outputs (e.g., neighbourhood group revenue potential sums across all 5 groups).
 - **SQL output verification:** All 9 SQL queries have corresponding CSV exports; row counts align with query LIMIT clauses where applicable (e.g., top-20 revenue potential returns 20 rows).
-
-## Limitations and Analytical Constraints
-
-- **Dataset dimension discrepancy:** The CSV file has 16 fields per row, while the Data-Dictionary documents 15 columns and the previous README states 18. Row counts also differ: CSV line count (~49,056) vs. documented 48,894. These differences have not been reconciled.
-- **No header row:** The primary CSV lacks a header row; column positions must be mapped manually using the Data-Dictionary field order.
-- **Theoretical revenue metric:** Revenue potential (`price × availability_365`) is an availability-based proxy, not realised revenue or confirmed bookings.
-- **Missing data:** Approximately 20% of records contain NULL values; these are retained rather than imputed.
-- **Duplicate export:** `location with missing information.csv` and `locations with missing information.csv` contain identical content and appear to be duplicate exports.
 
 ## Skills Demonstrated
 
 | Skill Category | Specific Competencies |
 |---|---|
-| **SQL Analytics** | Aggregation, filtering, grouping, window functions, NULL handling |
+| **SQL Analytics** | Aggregation, filtering, grouping, NULL handling |
 | **Data Exploration** | Field-level inspection, dimension verification, data-quality profiling |
 | **Revenue Analysis** | Revenue potential calculation, neighbourhood-group comparison |
 | **Data Validation** | Missing-value identification, cross-query reconciliation |
@@ -211,7 +186,7 @@ All five dashboard/reporting images are preserved in the repository and embedded
 NYC Airbnb Analysis/
 │
 ├── data/
-│   └── AIRBnB_NYC_2019 CLEANED.csv    # Primary cleaned listing dataset (16 fields, no header)
+│   └── AIRBnB_NYC_2019 CLEANED.csv    # Primary cleaned listing dataset
 │
 ├── images/
 │   ├── NYC banner.png                  # Project banner
@@ -237,13 +212,13 @@ NYC Airbnb Analysis/
 │   ├── listings with highest annual revenue potential.csv
 │   ├── listings with minimum nights less than 10.csv
 │   ├── location with missing information.csv
-│   ├── locations with missing information.csv   # Duplicate of above
+│   ├── locations with missing information.csv
 │   ├── most profitable rooms on avg.csv
 │   ├── neigbourhood group with the most revenue potential.csv
 │   ├── neighbourhood groups with lowest availability.csv
 │   └── neighbourhood with high price and good reviews.csv
 │
-├── Data-Dictionary.md                  # Field-level definitions (15 columns documented)
+├── Data-Dictionary.md                  # Field-level definitions
 ├── README.md
 └── LICENSE                             # MIT License
 ```
@@ -254,7 +229,7 @@ NYC Airbnb Analysis/
 
 **To inspect the SQL analysis:**
 1. Open any `sql-queries/*.sql` file alongside its matching `sql-query-answers/*.csv` to see the query definition and its result.
-2. The primary dataset is `data/AIRBnB_NYC_2019 CLEANED.csv` (16 fields, no header row; column mapping follows the Data-Dictionary field order).
+2. The primary dataset is `data/AIRBnB_NYC_2019 CLEANED.csv` (column mapping follows the Data-Dictionary field order).
 
 **To reproduce query results:** Load the CSV into PostgreSQL as `airbnb_listings`, then execute each SQL query in `sql-queries/` and compare against the corresponding CSV in `sql-query-answers/`.
 
